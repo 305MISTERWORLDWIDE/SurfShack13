@@ -1,39 +1,34 @@
-CHAPPY PUNCHER - WINDOWS PLAYABLE TEST BUILD
-==========================================
+CHAPPY PUNCHER - WINDOWS PRECOMPILED PLAYTEST
+===========================================
 
-Source: Surf Shack 13 PR #430, commit 7cb5270eefd8c904292d0ede8a18bf740a85630d
-BYOND: 516.1667 (or a compatible newer 516 release).
-This is a normal game compile, not a CI unit-test executable.
+NO BUILDING OR COMPILING IS NECESSARY.
 
-1. Extract ALL files into a new local folder without spaces in its path (e.g. C:\SS13\ChappyPuncher). Do not copy it over a live server.
-2. Install BYOND if it is not already installed.
-3. Double-click SETUP_LOCAL_DATABASE.cmd once and wait for "Done!".
-   This uses the repository's EZDB tool with a separate portable MariaDB database
-   in the extracted folder. It needs internet access to download its dependencies.
-   The helper configures a random password in config/ezdb.txt and DB port 1338.
-4. Double-click START_CHAPPY_PUNCHER.cmd. Wait for world initialization.
-5. Connect with BYOND to byond://127.0.0.1:1337 using your normal ckey.
-   The default local admin rank is enabled. Leave the hub listing disabled;
-   do not forward the game or database ports to the internet.
-6. Start a round as a real character with a PDA. Open the PDA's NTNet
-   program downloader, Games category, and download Chappy Puncher.
-   You must be alive, logged in, carrying an enabled PDA, and playing a
-   round as your selected character slot.
+1. Install BYOND 516.1667 if you do not already have it.
+2. Extract this complete ZIP into a NEW folder (e.g. C:\SS13\Chappy).
+3. Double-click PLAY_CHAPPY_PUNCHER.bat. Keep its window open.
+   The compiled game and portable MariaDB are included. The first launch
+   extracts MariaDB and creates a private database in the same folder.
+   No Python, Node, Git, separate SQL install, or Dream Maker compile is required.
+4. Once the DreamDaemon window is ready, join:
+   byond://127.0.0.1:1337
+5. Start a round, use a PDA while alive, open the NTNet program downloader,
+   select Games and install Chappy Puncher.
 
-Try buying an upgrade, leaving the PDA running, restarting the round,
-then returning with the same slot. Test another slot separately.
-Prestige after generating 250,000 punches; the local account receives
-100 Doubloons per prestige. A local database is mandatory for this feature.
-No punches should accrue between rounds or while disconnected.
+If DreamDaemon is installed outside of the normal BYOND installation path,
+run START_CHAPPY_PUNCHER.ps1 with -DreamDaemonPath pointing to dreamdaemon.exe.
 
-If the EZDB helper fails or you already have MariaDB installed:
-* Create a completely separate LOCAL schema/database and import
-  SQL/tgstation_schema.sql. Use a user restricted to that database.
-* Set SQL_ENABLED, ADDRESS, PORT, FEEDBACK_DATABASE, FEEDBACK_LOGIN,
-  FEEDBACK_PASSWORD and an empty FEEDBACK_TABLEPREFIX in config/dbconfig.txt.
-  Ensure config/ezdb.txt does not override these values.
-* Open tgstation.dmb manually in DreamDaemon (Trusted, port 1337).
-* Check data/logs/ for SQL and runtime errors. Never use live server credentials.
+The launcher creates a private, loopback-only database on port 1338.
+It generates passwords for the local deployment, uses a scoped SQL user for
+the game, and never needs live server credentials. No Windows service is installed.
+Do not port-forward these local testing ports. Close DreamDaemon normally to
+retain progress. The local-database folder contains your test saves and credentials.
 
-The compiled binaries and runtime files are built from the above PR revision.
-For the corresponding source see SOURCE.txt and the repository link.
+If startup fails, copy the error from the launcher window. MariaDB details
+are in local-database\server-error.log; game logs are in data\logs.
+If you want to reset all local testing progress, extract the same ZIP into a
+new folder rather than deleting any existing data.
+
+Source game revision: 7cb5270eefd8c904292d0ede8a18bf740a85630d
+Surf Shack 13 PR #430: https://github.com/peppyrmynt/SurfShack13/pull/430
+Portable MariaDB 10.11.20: https://mariadb.org/
+The bundled MariaDB archive retains its included licence and notices.

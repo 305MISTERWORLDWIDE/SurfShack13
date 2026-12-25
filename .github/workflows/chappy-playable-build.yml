@@ -1,4 +1,4 @@
-name: Chappy Puncher Windows playable build
+name: Chappy Puncher Windows one-click playtest
 
 on:
   push:
@@ -12,7 +12,7 @@ permissions:
 jobs:
   build:
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - name: Setup Node
@@ -29,29 +29,65 @@ jobs:
           $ErrorActionPreference = "Stop"
           $out = Join-Path $env:RUNNER_TEMP 'Chappy-Puncher-Windows'
           New-Item -ItemType Directory -Path $out | Out-Null
-          Copy-Item -Path tgstation.dmb,tgstation.rsc,rust_g.dll,dreamluau.dll,dependencies.sh,LICENSE,GPLv3.txt,START_CHAPPY_PUNCHER.cmd,SETUP_LOCAL_DATABASE.cmd,CHAPPY_TEST_README.txt -Destination $out
+          Copy-Item -Path tgstation.dmb,tgstation.rsc,rust_g.dll,dreamluau.dll,dependencies.sh,LICENSE,GPLv3.txt,PLAY_CHAPPY_PUNCHER.bat,START_CHAPPY_PUNCHER.ps1,CHAPPY_TEST_README.txt -Destination $out
           Copy-Item -Path _maps,icons,sound,strings,config,html,interface,surfshack13,SQL -Destination $out -Recurse
-          New-Item -ItemType Directory -Path "$out/tgui/packages/tgfont","$out/tools" -Force | Out-Null
+          New-Item -ItemType Directory -Path "$out/tgui/packages/tgfont" -Force | Out-Null
           Copy-Item -Path tgui/public -Destination "$out/tgui/public" -Recurse
           Copy-Item -Path tgui/packages/tgfont/static -Destination "$out/tgui/packages/tgfont/static" -Recurse
-          New-Item -ItemType Directory -Path "$out/tools/bootstrap" -Force | Out-Null
-          Copy-Item -Path tools/bootstrap/python.bat,tools/bootstrap/python_.ps1 -Destination "$out/tools/bootstrap"
-          Copy-Item -Path tools/ezdb -Destination "$out/tools" -Recurse
-          Copy-Item -Path tools/requirements.txt -Destination "$out/tools"
           New-Item -ItemType Directory -Path "$out/data" -Force | Out-Null
           # Keep this distribution isolated: only localhost gets the test admin rank.
           "# Local testing only. Do not add production admins." | Set-Content "$out/config/admins.txt"
           (Get-Content "$out/config/voicechat.txt") -replace "^enable_voicechat\s*$", "#enable_voicechat" | Set-Content "$out/config/voicechat.txt"
           "Game source: https://github.com/305MISTERWORLDWIDE/SurfShack13/tree/7cb5270eefd8c904292d0ede8a18bf740a85630d" | Set-Content "$out/SOURCE.txt"
           "PR: https://github.com/peppyrmynt/SurfShack13/pull/430" | Add-Content "$out/SOURCE.txt"
-          foreach ($file in @("tgstation.dmb","tgstation.rsc","rust_g.dll","dreamluau.dll","tgui/public/tgui.bundle.js","SQL/tgstation_schema.sql","config/config.txt","START_CHAPPY_PUNCHER.cmd")) {
+          foreach ($file in @("tgstation.dmb","tgstation.rsc","rust_g.dll","dreamluau.dll","tgui/public/tgui.bundle.js","SQL/tgstation_schema.sql","config/config.txt","PLAY_CHAPPY_PUNCHER.bat")) {
             if (!(Test-Path "$out/$file" -PathType Leaf)) { throw "Missing runtime file: $file" }
           }
           Get-Item "$out/tgstation.dmb","$out/tgstation.rsc" | Select-Object Name,Length
           "PLAYABLE_BUILD_PATH=$out" >> $env:GITHUB_ENV
+      - name: Bundle checksum-verified portable MariaDB
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $ProgressPreference = "SilentlyContinue"
+          $dest = Join-Path $env:PLAYABLE_BUILD_PATH "mariadb-portable.zip"
+          $sources = @(
+            "https://archive.mariadb.org/mariadb-10.11.20/winx64-packages/mariadb-10.11.20-winx64.zip",
+            "https://downloads.mariadb.org/rest-api/mariadb/10.11.20/mariadb-10.11.20-winx64.zip"
+          )
+          $expected = "aad30008fd9ce30c12366edc6414920d8596e69d7db94de50c63642a6e2982c3"
+          $valid = $false
+          foreach ($url in $sources) {
+            try {
+              Invoke-WebRequest -Uri $url -OutFile $dest -TimeoutSec 120
+              if ((Get-FileHash -Algorithm SHA256 -LiteralPath $dest).Hash.ToLowerInvariant() -eq $expected) {
+                $valid = $true
+                break
+              }
+            } catch {
+              Write-Host "Download attempt failed: $($_.Exception.Message)"
+            }
+          }
+          if (!$valid) { throw "Unable to download the exact checksum-verified MariaDB package." }
+      - name: Verify one-click launch from a separate extracted folder
+        shell: pwsh
+        timeout-minutes: 12
+        run: |
+          $ErrorActionPreference = "Stop"
+          $ProgressPreference = "SilentlyContinue"
+          $smoke = Join-Path $env:RUNNER_TEMP "Chappy Puncher Smoke Test"
+          Copy-Item -LiteralPath $env:PLAYABLE_BUILD_PATH -Destination $smoke -Recurse
+          & powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$smoke/START_CHAPPY_PUNCHER.ps1" -DreamDaemonPath "C:\byond\bin\dreamdaemon.exe" -SmokeTest
+          if ($LASTEXITCODE -ne 0) {
+            if (Test-Path "$smoke/local-database/server-error.log") {
+              Get-Content "$smoke/local-database/server-error.log" -Tail 60
+            }
+            throw "The self-contained playtest did not start."
+          }
+          if (Test-Path "$env:PLAYABLE_BUILD_PATH/local-database") { throw "The distributable must not contain test database data." }
       - uses: actions/upload-artifact@v4
         with:
-          name: Chappy-Puncher-Windows-516.1667-7cb5270
+          name: Chappy-Puncher-READY-TO-PLAY-Windows
           path: ${{ env.PLAYABLE_BUILD_PATH }}
           if-no-files-found: error
           retention-days: 14
