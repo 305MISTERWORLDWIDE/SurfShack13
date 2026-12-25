@@ -46,7 +46,7 @@ jobs:
           "# Local testing only. Do not add production admins." | Set-Content "$out/config/admins.txt"
           (Get-Content "$out/config/voicechat.txt") -replace "^enable_voicechat\s*$", "#enable_voicechat" | Set-Content "$out/config/voicechat.txt"
           (Get-Content "$out/config/resources.txt") -replace "^EXTERNAL_RSC_URLS ", "#EXTERNAL_RSC_URLS " | Set-Content "$out/config/resources.txt"
-          "Game source: https://github.com/305MISTERWORLDWIDE/SurfShack13/tree/404d6d3e0c3a690868b44440f3385304d8fa98e2" | Set-Content "$out/SOURCE.txt"
+          "Game source: https://github.com/305MISTERWORLDWIDE/SurfShack13/tree/0adf0f961fad769f898f973c8d7088c16fb39f19" | Set-Content "$out/SOURCE.txt"
           "PR: https://github.com/peppyrmynt/SurfShack13/pull/430" | Add-Content "$out/SOURCE.txt"
           foreach ($file in @("tgstation.dmb","tgstation.rsc","rust_g.dll","dreamluau.dll","tgui/public/tgui.bundle.js","SQL/tgstation_schema.sql","config/config.txt","PLAY_CHAPPY_PUNCHER.bat")) {
             if (!(Test-Path "$out/$file" -PathType Leaf)) { throw "Missing runtime file: $file" }
@@ -105,7 +105,7 @@ jobs:
           if (Test-Path "$env:PLAYABLE_BUILD_PATH/local-database") { throw "The distributable must not contain test database data." }
       - uses: actions/upload-artifact@v4
         with:
-          name: Chappy-Puncher-READY-TO-PLAY-Windows-overclock
+          name: Chappy-Puncher-READY-TO-PLAY-Windows-performance
           path: ${{ env.PLAYABLE_BUILD_PATH }}
           if-no-files-found: error
           retention-days: 14

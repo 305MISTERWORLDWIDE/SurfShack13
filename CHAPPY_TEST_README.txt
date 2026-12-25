@@ -18,8 +18,8 @@ NO BUILDING OR COMPILING IS NECESSARY.
    and automation stops inside lockers. Manual clicks are capped at 10/sec
    and 5,000 per round. Prestige rewards are paid at round end.
    Charge emergency overclock with 100 manual punches, then get +50%
-   automation for 30 seconds. The new Cargo embargo certification drill
-   restricts equipment to manipulators, Ripley and Clarke exosuits.
+   automation for 30 seconds. Try the Lavaland hunts, industrial retrofits,
+   revised drill starting equipment and improved PDA performance.
 
 If DreamDaemon is installed outside of the normal BYOND installation path,
 run START_CHAPPY_PUNCHER.ps1 with -DreamDaemonPath pointing to dreamdaemon.exe.
@@ -43,7 +43,7 @@ before replacing files; the launcher migrates 5.29 and 5.30 saves to 5.31.
 The migration keeps the most advanced slot and all unpaid rewards; the old
 slot table remains as a backup.
 
-Source game revision: 404d6d3e0c3a690868b44440f3385304d8fa98e2
+Source game revision: 0adf0f961fad769f898f973c8d7088c16fb39f19
 Surf Shack 13 PR #430: https://github.com/peppyrmynt/SurfShack13/pull/430
 Portable MariaDB 10.11.20: https://mariadb.org/
 The bundled MariaDB archive retains its included licence and notices.
