@@ -1,4 +1,4 @@
-CHAPPY PUNCHER - WINDOWS PRECOMPILED PLAYTEST
+SLAPPY CHAPPY - WINDOWS PRECOMPILED PLAYTEST
 ===========================================
 
 NO BUILDING OR COMPILING IS NECESSARY.
@@ -12,7 +12,7 @@ NO BUILDING OR COMPILING IS NECESSARY.
 4. Once the DreamDaemon window is ready, join:
    the byond://127.0.0.1:PORT address printed in the launcher.
    (Normally byond://127.0.0.1:1337.)
-5. Start a round, use a PDA while alive, and open Chappy Puncher in its main menu.
+5. Start a round, use a PDA while alive, and open Slappy Chappy in its main menu.
    The game is preinstalled and uses no PDA storage.
    Training is shared by BYOND ckey; off-station/Lavaland automation is halved
    and automation stops inside lockers. Manual clicks are capped at 10/sec
@@ -43,7 +43,7 @@ before replacing files; the launcher migrates 5.29 and 5.30 saves to 5.31.
 The migration keeps the most advanced slot and all unpaid rewards; the old
 slot table remains as a backup.
 
-Source game revision: 0adf0f961fad769f898f973c8d7088c16fb39f19
+Source game revision: 61a26d79ff9a8ea9876e3697f9938ba952405b9b
 Surf Shack 13 PR #430: https://github.com/peppyrmynt/SurfShack13/pull/430
 Portable MariaDB 10.11.20: https://mariadb.org/
 The bundled MariaDB archive retains its included licence and notices.

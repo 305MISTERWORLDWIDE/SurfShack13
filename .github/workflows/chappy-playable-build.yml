@@ -1,4 +1,4 @@
-name: Chappy Puncher Windows one-click playtest
+name: Slappy Chappy Windows one-click playtest
 
 on:
   push:
@@ -34,7 +34,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
-          $out = Join-Path $env:RUNNER_TEMP 'Chappy-Puncher-Windows'
+          $out = Join-Path $env:RUNNER_TEMP 'Slappy-Chappy-Windows'
           New-Item -ItemType Directory -Path $out | Out-Null
           Copy-Item -Path tgstation.dmb,tgstation.rsc,rust_g.dll,dreamluau.dll,dependencies.sh,LICENSE,GPLv3.txt,PLAY_CHAPPY_PUNCHER.bat,START_CHAPPY_PUNCHER.ps1,CHAPPY_TEST_README.txt -Destination $out
           Copy-Item -Path _maps,icons,sound,strings,config,html,interface,surfshack13,SQL -Destination $out -Recurse
@@ -46,7 +46,7 @@ jobs:
           "# Local testing only. Do not add production admins." | Set-Content "$out/config/admins.txt"
           (Get-Content "$out/config/voicechat.txt") -replace "^enable_voicechat\s*$", "#enable_voicechat" | Set-Content "$out/config/voicechat.txt"
           (Get-Content "$out/config/resources.txt") -replace "^EXTERNAL_RSC_URLS ", "#EXTERNAL_RSC_URLS " | Set-Content "$out/config/resources.txt"
-          "Game source: https://github.com/305MISTERWORLDWIDE/SurfShack13/tree/0adf0f961fad769f898f973c8d7088c16fb39f19" | Set-Content "$out/SOURCE.txt"
+          "Game source: https://github.com/305MISTERWORLDWIDE/SurfShack13/tree/61a26d79ff9a8ea9876e3697f9938ba952405b9b" | Set-Content "$out/SOURCE.txt"
           "PR: https://github.com/peppyrmynt/SurfShack13/pull/430" | Add-Content "$out/SOURCE.txt"
           foreach ($file in @("tgstation.dmb","tgstation.rsc","rust_g.dll","dreamluau.dll","tgui/public/tgui.bundle.js","SQL/tgstation_schema.sql","config/config.txt","PLAY_CHAPPY_PUNCHER.bat")) {
             if (!(Test-Path "$out/$file" -PathType Leaf)) { throw "Missing runtime file: $file" }
@@ -83,7 +83,7 @@ jobs:
         run: |
           $ErrorActionPreference = "Stop"
           $ProgressPreference = "SilentlyContinue"
-          $smoke = Join-Path $env:RUNNER_TEMP "Chappy Puncher Smoke Test"
+          $smoke = Join-Path $env:RUNNER_TEMP "Slappy Chappy Smoke Test"
           Copy-Item -LiteralPath $env:PLAYABLE_BUILD_PATH -Destination $smoke -Recurse
           # Simulate the reported occupied database port without touching any other server.
           $blockedPort = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback, 1338)
@@ -105,7 +105,7 @@ jobs:
           if (Test-Path "$env:PLAYABLE_BUILD_PATH/local-database") { throw "The distributable must not contain test database data." }
       - uses: actions/upload-artifact@v4
         with:
-          name: Chappy-Puncher-READY-TO-PLAY-Windows-performance
+          name: Slappy-Chappy-READY-TO-PLAY-Windows-performance
           path: ${{ env.PLAYABLE_BUILD_PATH }}
           if-no-files-found: error
           retention-days: 14

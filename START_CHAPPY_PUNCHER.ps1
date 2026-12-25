@@ -111,7 +111,7 @@ try {
     try {
         $folderLock = [IO.File]::Open((Join-Path $dbRoot 'launcher.lock'), [IO.FileMode]::OpenOrCreate, [IO.FileAccess]::ReadWrite, [IO.FileShare]::None)
     } catch [IO.IOException] {
-        throw 'Chappy Puncher is already running from this folder. Close that instance normally and try again.'
+        throw 'Slappy Chappy is already running from this folder. Close that instance normally and try again.'
     }
     # Previous launcher versions did not take the lock. Detect a surviving old
     # process using this exact database or game, before touching its files.
