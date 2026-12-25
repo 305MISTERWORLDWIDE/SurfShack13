@@ -1,0 +1,55 @@
+name: Chappy Puncher Windows playable build
+
+on:
+  push:
+    branches:
+      - testing/chappy-puncher-win-7cb5270
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node
+        uses: ./.github/actions/setup_node
+        with:
+          restore-yarn-cache: true
+      - name: Compile normal playable server
+        run: pwsh tools/ci/build.ps1
+        env:
+          DM_EXE: "C:\\byond\\bin\\dm.exe"
+      - name: Package Windows server and runtime assets
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $out = Join-Path $env:RUNNER_TEMP 'Chappy-Puncher-Windows'
+          New-Item -ItemType Directory -Path $out | Out-Null
+          Copy-Item -Path tgstation.dmb,tgstation.rsc,rust_g.dll,dreamluau.dll,dependencies.sh,LICENSE,GPLv3.txt,START_CHAPPY_PUNCHER.cmd,SETUP_LOCAL_DATABASE.cmd,CHAPPY_TEST_README.txt -Destination $out
+          Copy-Item -Path _maps,icons,sound,strings,config,html,interface,surfshack13,SQL -Destination $out -Recurse
+          New-Item -ItemType Directory -Path "$out/tgui/packages/tgfont","$out/tools" -Force | Out-Null
+          Copy-Item -Path tgui/public -Destination "$out/tgui/public" -Recurse
+          Copy-Item -Path tgui/packages/tgfont/dist -Destination "$out/tgui/packages/tgfont/dist" -Recurse
+          New-Item -ItemType Directory -Path "$out/tools/bootstrap" -Force | Out-Null
+          Copy-Item -Path tools/bootstrap/python.bat,tools/bootstrap/python_.ps1 -Destination "$out/tools/bootstrap"
+          Copy-Item -Path tools/ezdb -Destination "$out/tools" -Recurse
+          Copy-Item -Path tools/requirements.txt -Destination "$out/tools"
+          New-Item -ItemType Directory -Path "$out/data" -Force | Out-Null
+          "Game source: https://github.com/305MISTERWORLDWIDE/SurfShack13/tree/7cb5270eefd8c904292d0ede8a18bf740a85630d" | Set-Content "$out/SOURCE.txt"
+          "PR: https://github.com/peppyrmynt/SurfShack13/pull/430" | Add-Content "$out/SOURCE.txt"
+          foreach ($file in @("tgstation.dmb","tgstation.rsc","rust_g.dll","dreamluau.dll","tgui/public/tgui.bundle.js","SQL/tgstation_schema.sql","config/config.txt","START_CHAPPY_PUNCHER.cmd")) {
+            if (!(Test-Path "$out/$file" -PathType Leaf)) { throw "Missing runtime file: $file" }
+          }
+          Get-Item "$out/tgstation.dmb","$out/tgstation.rsc" | Select-Object Name,Length
+          "PLAYABLE_BUILD_PATH=$out" >> $env:GITHUB_ENV
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Chappy-Puncher-Windows-516.1667-7cb5270
+          path: ${{ env.PLAYABLE_BUILD_PATH }}
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 1
