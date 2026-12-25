@@ -5,7 +5,7 @@ Source: Surf Shack 13 PR #430, commit 7cb5270eefd8c904292d0ede8a18bf740a85630d
 BYOND: 516.1667 (or a compatible newer 516 release).
 This is a normal game compile, not a CI unit-test executable.
 
-1. Extract ALL files into a new local folder. Do not copy it over a live server.
+1. Extract ALL files into a new local folder without spaces in its path (e.g. C:\SS13\ChappyPuncher). Do not copy it over a live server.
 2. Install BYOND if it is not already installed.
 3. Double-click SETUP_LOCAL_DATABASE.cmd once and wait for "Done!".
    This uses the repository's EZDB tool with a separate portable MariaDB database

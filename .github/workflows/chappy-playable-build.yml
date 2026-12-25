@@ -33,12 +33,15 @@ jobs:
           Copy-Item -Path _maps,icons,sound,strings,config,html,interface,surfshack13,SQL -Destination $out -Recurse
           New-Item -ItemType Directory -Path "$out/tgui/packages/tgfont","$out/tools" -Force | Out-Null
           Copy-Item -Path tgui/public -Destination "$out/tgui/public" -Recurse
-          Copy-Item -Path tgui/packages/tgfont/dist -Destination "$out/tgui/packages/tgfont/dist" -Recurse
+          Copy-Item -Path tgui/packages/tgfont/static -Destination "$out/tgui/packages/tgfont/static" -Recurse
           New-Item -ItemType Directory -Path "$out/tools/bootstrap" -Force | Out-Null
           Copy-Item -Path tools/bootstrap/python.bat,tools/bootstrap/python_.ps1 -Destination "$out/tools/bootstrap"
           Copy-Item -Path tools/ezdb -Destination "$out/tools" -Recurse
           Copy-Item -Path tools/requirements.txt -Destination "$out/tools"
           New-Item -ItemType Directory -Path "$out/data" -Force | Out-Null
+          # Keep this distribution isolated: only localhost gets the test admin rank.
+          "# Local testing only. Do not add production admins." | Set-Content "$out/config/admins.txt"
+          (Get-Content "$out/config/voicechat.txt") -replace "^enable_voicechat\s*$", "#enable_voicechat" | Set-Content "$out/config/voicechat.txt"
           "Game source: https://github.com/305MISTERWORLDWIDE/SurfShack13/tree/7cb5270eefd8c904292d0ede8a18bf740a85630d" | Set-Content "$out/SOURCE.txt"
           "PR: https://github.com/peppyrmynt/SurfShack13/pull/430" | Add-Content "$out/SOURCE.txt"
           foreach ($file in @("tgstation.dmb","tgstation.rsc","rust_g.dll","dreamluau.dll","tgui/public/tgui.bundle.js","SQL/tgstation_schema.sql","config/config.txt","START_CHAPPY_PUNCHER.cmd")) {
