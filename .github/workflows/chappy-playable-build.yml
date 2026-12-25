@@ -19,6 +19,13 @@ jobs:
         uses: ./.github/actions/setup_node
         with:
           restore-yarn-cache: true
+      - name: Check launcher PowerShell syntax
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $parseErrors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path 'START_CHAPPY_PUNCHER.ps1'), [ref]$tokens, [ref]$parseErrors) | Out-Null
+          if ($parseErrors.Count -gt 0) { $parseErrors | Format-List | Out-String | Write-Host; throw 'Launcher has PowerShell syntax errors' }
       - name: Compile normal playable server
         run: pwsh tools/ci/build.ps1
         env:
@@ -39,7 +46,7 @@ jobs:
           "# Local testing only. Do not add production admins." | Set-Content "$out/config/admins.txt"
           (Get-Content "$out/config/voicechat.txt") -replace "^enable_voicechat\s*$", "#enable_voicechat" | Set-Content "$out/config/voicechat.txt"
           (Get-Content "$out/config/resources.txt") -replace "^EXTERNAL_RSC_URLS ", "#EXTERNAL_RSC_URLS " | Set-Content "$out/config/resources.txt"
-          "Game source: https://github.com/305MISTERWORLDWIDE/SurfShack13/tree/039767a698a98696362a678c4a91527245bee779" | Set-Content "$out/SOURCE.txt"
+          "Game source: https://github.com/305MISTERWORLDWIDE/SurfShack13/tree/040f03780d8fae8b797f59f1127307cae02fa539" | Set-Content "$out/SOURCE.txt"
           "PR: https://github.com/peppyrmynt/SurfShack13/pull/430" | Add-Content "$out/SOURCE.txt"
           foreach ($file in @("tgstation.dmb","tgstation.rsc","rust_g.dll","dreamluau.dll","tgui/public/tgui.bundle.js","SQL/tgstation_schema.sql","config/config.txt","PLAY_CHAPPY_PUNCHER.bat")) {
             if (!(Test-Path "$out/$file" -PathType Leaf)) { throw "Missing runtime file: $file" }
@@ -91,7 +98,7 @@ jobs:
           if (Test-Path "$env:PLAYABLE_BUILD_PATH/local-database") { throw "The distributable must not contain test database data." }
       - uses: actions/upload-artifact@v4
         with:
-          name: Chappy-Puncher-READY-TO-PLAY-Windows-round-end-prestige
+          name: Chappy-Puncher-READY-TO-PLAY-Windows-account
           path: ${{ env.PLAYABLE_BUILD_PATH }}
           if-no-files-found: error
           retention-days: 14

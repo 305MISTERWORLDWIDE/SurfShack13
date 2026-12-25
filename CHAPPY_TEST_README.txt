@@ -11,11 +11,11 @@ NO BUILDING OR COMPILING IS NECESSARY.
    No Python, Node, Git, separate SQL install, or Dream Maker compile is required.
 4. Once the DreamDaemon window is ready, join:
    byond://127.0.0.1:1337
-5. Start a round and open Chappy Puncher from the PDA's main menu.
-   The game is preinstalled on every PDA and uses 0 GQ of storage.
-   Prestige rewards are deposited into your store wallet at round end.
-   An existing local 5.29 database can be upgraded to 5.30 by this launcher.
-   Back up the local-database folder before replacing an older build.
+5. Start a round, use a PDA while alive, and open Chappy Puncher in its main menu.
+   The game is preinstalled and uses no PDA storage.
+   Training is shared by BYOND ckey; off-station/Lavaland automation is halved
+   and automation stops inside lockers. Manual clicks are capped at 10/sec
+   and 5,000 per round. Prestige rewards are paid at round end.
 
 If DreamDaemon is installed outside of the normal BYOND installation path,
 run START_CHAPPY_PUNCHER.ps1 with -DreamDaemonPath pointing to dreamdaemon.exe.
@@ -29,9 +29,13 @@ retain progress. The local-database folder contains your test saves and credenti
 If startup fails, copy the error from the launcher window. MariaDB details
 are in local-database\server-error.log; game logs are in data\logs.
 If you want to reset all local testing progress, extract the same ZIP into a
-new folder rather than deleting any existing data.
+new folder rather than deleting any existing data. If upgrading an older
+self-contained test build, stop it and back up the local-database folder
+before replacing files; the launcher migrates 5.29 and 5.30 saves to 5.31.
+The migration keeps the most advanced slot and all unpaid rewards; the old
+slot table remains as a backup.
 
-Source game revision: 039767a698a98696362a678c4a91527245bee779
+Source game revision: 040f03780d8fae8b797f59f1127307cae02fa539
 Surf Shack 13 PR #430: https://github.com/peppyrmynt/SurfShack13/pull/430
 Portable MariaDB 10.11.20: https://mariadb.org/
 The bundled MariaDB archive retains its included licence and notices.
