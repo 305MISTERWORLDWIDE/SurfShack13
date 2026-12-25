@@ -11,8 +11,8 @@ NO BUILDING OR COMPILING IS NECESSARY.
    No Python, Node, Git, separate SQL install, or Dream Maker compile is required.
 4. Once the DreamDaemon window is ready, join:
    byond://127.0.0.1:1337
-5. Start a round, use a PDA while alive, open the NTNet program downloader,
-   select Games and install Chappy Puncher.
+5. Start a round and open Chappy Puncher from the PDA's main menu.
+   The game is preinstalled on every PDA and uses 0 GQ of storage.
 
 If DreamDaemon is installed outside of the normal BYOND installation path,
 run START_CHAPPY_PUNCHER.ps1 with -DreamDaemonPath pointing to dreamdaemon.exe.
@@ -28,7 +28,7 @@ are in local-database\server-error.log; game logs are in data\logs.
 If you want to reset all local testing progress, extract the same ZIP into a
 new folder rather than deleting any existing data.
 
-Source game revision: 7cb5270eefd8c904292d0ede8a18bf740a85630d
+Source game revision: fe31a3b3e4edb907a7dc3ef10d379b3a5bfee62a
 Surf Shack 13 PR #430: https://github.com/peppyrmynt/SurfShack13/pull/430
 Portable MariaDB 10.11.20: https://mariadb.org/
 The bundled MariaDB archive retains its included licence and notices.
