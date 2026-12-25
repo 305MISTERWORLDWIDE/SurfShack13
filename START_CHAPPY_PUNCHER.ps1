@@ -21,6 +21,28 @@ function Test-Port([int]$Port) {
     return [bool](Get-NetTCPConnection -State Listen -LocalPort $Port -ErrorAction SilentlyContinue)
 }
 
+# Check that the selected loopback port can actually be bound, not just that
+# it has no visible listener. Never stop existing servers to reclaim a port.
+function Find-FreePort([int]$Start, [int]$Exclude = 0) {
+    for ($port = $Start; $port -le ($Start + 40); $port++) {
+        if ($port -eq $Exclude -or (Test-Port $port)) { continue }
+        $listener = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback, $port)
+        try {
+            $listener.ExclusiveAddressUse = $true
+            $listener.Start()
+            return $port
+        } catch [System.Net.Sockets.SocketException] {
+            continue
+        } finally { $listener.Stop() }
+    }
+    throw "No available local port in the range $Start-$($Start + 40). Close an unused test server and retry."
+}
+
+function Test-OwnedPort([int]$Port, [int]$ProcessId) {
+    return [bool](Get-NetTCPConnection -State Listen -LocalPort $Port -ErrorAction SilentlyContinue |
+        Where-Object { $_.OwningProcess -eq $ProcessId -and $_.LocalAddress -eq '127.0.0.1' })
+}
+
 function Find-DreamDaemon {
     if ($DreamDaemonPath -and (Test-Path -LiteralPath $DreamDaemonPath -PathType Leaf)) {
         return $DreamDaemonPath
@@ -42,6 +64,9 @@ function Find-DreamDaemon {
 }
 
 function Invoke-DbSql([string]$User, [string]$Password, [string]$Sql, [string]$Database = '') {
+    if (!$databaseProcess -or $databaseProcess.HasExited -or !(Test-OwnedPort $dbPort $databaseProcess.Id)) {
+        throw 'The private database no longer owns its selected port. Refusing to connect to another server.'
+    }
     $args = @('--no-defaults', '--protocol=TCP', '--host=127.0.0.1', "--port=$dbPort", "--user=$User", "--password=$Password", '--batch', '--skip-column-names', '--default-character-set=utf8mb4')
     if ($Database) { $args += "--database=$Database" }
     $Sql | & $script:client @args
@@ -52,7 +77,7 @@ function Wait-Database([string]$Password, $Process) {
     for ($i = 0; $i -lt 60; $i++) {
         $Process.Refresh()
         if ($Process.HasExited) { throw 'The private database stopped. See local-database\server-error.log.' }
-        if (Test-Port $dbPort) {
+        if (Test-OwnedPort $dbPort $Process.Id) {
             $args = @('--no-defaults', '--protocol=TCP', '--host=127.0.0.1', "--port=$dbPort", '--user=root', "--password=$Password", '--connect-timeout=2', '--batch', '--skip-column-names', '-e', 'SELECT 1')
             $old = $ErrorActionPreference
             try {
@@ -70,6 +95,7 @@ $databaseProcess = $null
 $gameProcess = $null
 $databaseReady = $false
 $creds = $null
+$folderLock = $null
 try {
     $dd = Find-DreamDaemon
     # BYOND 515+ ships a real Windows CLI server, dd.exe.
@@ -80,8 +106,26 @@ try {
     foreach ($file in @('tgstation.dmb', 'tgstation.rsc', 'mariadb-portable.zip', 'SQL\tgstation_schema.sql')) {
         if (!(Test-Path -LiteralPath (Join-Path $root $file) -PathType Leaf)) { throw "Missing $file. Extract the ENTIRE playable ZIP, not the source repository." }
     }
-    if (Test-Port $gamePort) { throw "Game port $gamePort is already in use. Close any other local DreamDaemon server first." }
-    if (Test-Port $dbPort) { throw "Database port $dbPort is already in use. Close the other local test server first. This launcher will not connect to it." }
+    # Prevent concurrent launches from modifying the same extracted deployment.
+    New-Item -ItemType Directory -Path $dbRoot -Force | Out-Null
+    try {
+        $folderLock = [IO.File]::Open((Join-Path $dbRoot 'launcher.lock'), [IO.FileMode]::OpenOrCreate, [IO.FileAccess]::ReadWrite, [IO.FileShare]::None)
+    } catch [IO.IOException] {
+        throw 'Chappy Puncher is already running from this folder. Close that instance normally and try again.'
+    }
+    # Previous launcher versions did not take the lock. Detect a surviving old
+    # process using this exact database or game, before touching its files.
+    $gameFile = Join-Path $root 'tgstation.dmb'
+    $oldProcesses = Get-CimInstance Win32_Process -Filter "Name = 'mariadbd.exe' OR Name = 'mysqld.exe' OR Name = 'dd.exe' OR Name = 'dreamdaemon.exe'"
+    foreach ($oldProcess in $oldProcesses) {
+        $line = $oldProcess.CommandLine
+        if ($line -and ($line.IndexOf($dbData, [StringComparison]::OrdinalIgnoreCase) -ge 0 -or $line.IndexOf($gameFile, [StringComparison]::OrdinalIgnoreCase) -ge 0)) {
+            throw 'A previous Chappy server is still running from this folder. Close it normally before restarting.'
+        }
+    }
+    $gamePort = Find-FreePort 1337
+    $dbPort = Find-FreePort 1338 $gamePort
+    Write-Host "Selected game port $gamePort and private database port $dbPort."
 
     $maria = Join-Path $dbRoot 'mariadb-10.11.20-winx64'
     $script:client = Join-Path $maria 'bin\mariadb.exe'
@@ -200,7 +244,7 @@ try {
         $gameProcess.WaitForExit(10000) | Out-Null
     }
     if ($databaseProcess -and !$databaseProcess.HasExited) {
-        if ($databaseReady) {
+        if ($databaseReady -and (Test-OwnedPort $dbPort $databaseProcess.Id)) {
             $old = $ErrorActionPreference
             try {
                 $ErrorActionPreference = 'Continue'
@@ -209,4 +253,5 @@ try {
         }
         if (!$databaseProcess.WaitForExit(15000)) { Stop-Process -Id $databaseProcess.Id -ErrorAction SilentlyContinue }
     }
+    if ($folderLock) { $folderLock.Dispose() }
 }
