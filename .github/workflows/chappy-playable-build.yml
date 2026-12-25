@@ -38,6 +38,7 @@ jobs:
           # Keep this distribution isolated: only localhost gets the test admin rank.
           "# Local testing only. Do not add production admins." | Set-Content "$out/config/admins.txt"
           (Get-Content "$out/config/voicechat.txt") -replace "^enable_voicechat\s*$", "#enable_voicechat" | Set-Content "$out/config/voicechat.txt"
+          (Get-Content "$out/config/resources.txt") -replace "^EXTERNAL_RSC_URLS ", "#EXTERNAL_RSC_URLS " | Set-Content "$out/config/resources.txt"
           "Game source: https://github.com/305MISTERWORLDWIDE/SurfShack13/tree/7cb5270eefd8c904292d0ede8a18bf740a85630d" | Set-Content "$out/SOURCE.txt"
           "PR: https://github.com/peppyrmynt/SurfShack13/pull/430" | Add-Content "$out/SOURCE.txt"
           foreach ($file in @("tgstation.dmb","tgstation.rsc","rust_g.dll","dreamluau.dll","tgui/public/tgui.bundle.js","SQL/tgstation_schema.sql","config/config.txt","PLAY_CHAPPY_PUNCHER.bat")) {
@@ -77,10 +78,13 @@ jobs:
           $ProgressPreference = "SilentlyContinue"
           $smoke = Join-Path $env:RUNNER_TEMP "Chappy Puncher Smoke Test"
           Copy-Item -LiteralPath $env:PLAYABLE_BUILD_PATH -Destination $smoke -Recurse
-          & powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$smoke/START_CHAPPY_PUNCHER.ps1" -DreamDaemonPath "C:\byond\bin\dreamdaemon.exe" -SmokeTest
+          & powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$smoke/START_CHAPPY_PUNCHER.ps1" -DreamDaemonPath "C:\byond\bin\dd.exe" -SmokeTest
           if ($LASTEXITCODE -ne 0) {
             if (Test-Path "$smoke/local-database/server-error.log") {
               Get-Content "$smoke/local-database/server-error.log" -Tail 60
+            }
+            foreach ($log in @("dreamdaemon-output.log", "dreamdaemon-error.log")) {
+              if (Test-Path "$smoke/$log") { Get-Content "$smoke/$log" -Tail 80 }
             }
             throw "The self-contained playtest did not start."
           }

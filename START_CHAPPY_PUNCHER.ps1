@@ -72,6 +72,11 @@ $databaseReady = $false
 $creds = $null
 try {
     $dd = Find-DreamDaemon
+    # BYOND 515+ ships a real Windows CLI server, dd.exe.
+    # Prefer it over GUI DreamDaemon so there is no Start button to click.
+    $consoleDd = Join-Path (Split-Path -Parent $dd) 'dd.exe'
+    if (Test-Path -LiteralPath $consoleDd -PathType Leaf) { $dd = $consoleDd }
+    if ($SmokeTest -and (Split-Path -Leaf $dd) -ne 'dd.exe') { throw 'The BYOND console server dd.exe is missing.' }
     foreach ($file in @('tgstation.dmb', 'tgstation.rsc', 'mariadb-portable.zip', 'SQL\tgstation_schema.sql')) {
         if (!(Test-Path -LiteralPath (Join-Path $root $file) -PathType Leaf)) { throw "Missing $file. Extract the ENTIRE playable ZIP, not the source repository." }
     }
@@ -137,7 +142,13 @@ try {
     $initialCount = [int](Invoke-DbSql $dbUser $creds.game 'SELECT COUNT(*) FROM round;' $dbName)
     Write-Host 'Starting the compiled Surf Shack server (no source build required)...'
     $gameArgs = '"{0}" {1} -trusted' -f (Join-Path $root 'tgstation.dmb'), $gamePort
-    $gameProcess = Start-Process -FilePath $dd -ArgumentList $gameArgs -WorkingDirectory $root -PassThru
+    if ((Split-Path -Leaf $dd) -eq 'dd.exe') { $gameArgs += ' -console -close' }
+    if ($SmokeTest) {
+        $gameProcess = Start-Process -FilePath $dd -ArgumentList $gameArgs -WorkingDirectory $root -PassThru -RedirectStandardOutput (Join-Path $root 'dreamdaemon-output.log') -RedirectStandardError (Join-Path $root 'dreamdaemon-error.log')
+    } else {
+        $gameProcess = Start-Process -FilePath $dd -ArgumentList $gameArgs -WorkingDirectory $root -PassThru
+        if ((Split-Path -Leaf $dd) -ne 'dd.exe') { Write-Host 'Click Start in DreamDaemon if prompted, with Security set to Trusted.' }
+    }
 
     $deadline = (Get-Date).AddMinutes(5)
     $started = $false
